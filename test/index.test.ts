@@ -351,6 +351,16 @@ describe('Accessibility', () => {
   it('bestTextOn: light bg → black text', () => {
     assert.equal(bestTextOn('#ffffff'), '#000000');
   });
+
+  it('bestTextOn: prefers black on midtones even when classified as dark', () => {
+    assert.equal(bestTextOn('#aaaaaa'), '#000000');
+    assert.equal(bestTextOn({ r: 255, g: 0, b: 0 }), '#000000');
+  });
+
+  it('bestTextOn: switches at the contrast crossover between adjacent grays', () => {
+    assert.equal(bestTextOn('#757575'), '#ffffff');
+    assert.equal(bestTextOn('#767676'), '#000000');
+  });
 });
 
 describe('Utilities', () => {
