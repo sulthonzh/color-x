@@ -383,12 +383,14 @@ export function luminance(color: RGB | string): number {
   return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
 }
 
-/** Contrast ratio between two colors (1–21). */
-export function contrastRatio(c1: RGB | string, c2: RGB | string): number {
-  const l1 = luminance(c1);
-  const l2 = luminance(c2);
+function contrastFromLuminances(l1: number, l2: number): number {
   const [hi, lo] = l1 >= l2 ? [l1, l2] : [l2, l1];
   return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Contrast ratio between two colors (1–21). */
+export function contrastRatio(c1: RGB | string, c2: RGB | string): number {
+  return contrastFromLuminances(luminance(c1), luminance(c2));
 }
 
 /** WCAG grade: 'AAA' (7+), 'AA' (4.5+), 'AA-large' (3+), or 'Fail'. */
@@ -412,7 +414,10 @@ export function isLight(color: RGB | string): boolean {
 
 /** Pick black or white text for best contrast on the given background. */
 export function bestTextOn(bg: RGB | string): string {
-  return isDark(bg) ? '#ffffff' : '#000000';
+  const background = luminance(bg);
+  const black = contrastFromLuminances(background, 0);
+  const white = contrastFromLuminances(background, 1);
+  return black >= white ? '#000000' : '#ffffff';
 }
 
 // ─── Utilities ──────────────────────────────────────────────────────────────
